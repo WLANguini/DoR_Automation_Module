@@ -31,7 +31,7 @@ def add_std_table_CC(df):
         
     return summary
 
-def add_std_table_CC(df):
+def add_std_table_HL(df):
     hl_returns = df["H-L Returns"]
     mean = hl_returns.mean()
     standard_deviation = hl_returns.std()
@@ -71,4 +71,3 @@ def std_df_writer(ws, df, start_row, start_col):
         
     
 
-print(add_std_table_CC(df))
