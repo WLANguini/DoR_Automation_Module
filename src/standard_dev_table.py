@@ -2,8 +2,6 @@ import pandas as pd
 import numpy as np
 import openpyxl
 
-df = pd.read_excel("DoR_Automation_Module/src/AAPL_DoR_Daily.xlsx")
-
 def add_std_table_CC(df):
     cc_returns = df["C-C Returns"]
     mean = cc_returns.mean()

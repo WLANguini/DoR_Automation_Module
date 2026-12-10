@@ -26,9 +26,15 @@ for name, interval in timeframes.items():
     df = df.reset_index()
     df = clean_data(df)
     df = processing_data(df)
-    df = CC_histogram_table(df, name)
+    freq_table_CC = CC_histogram_table(df, name)
+    df = pd.concat(
+            [df.reset_index(drop=True), freq_table_CC.reset_index(drop=True)], axis=1
+        )
     df = add_descriptive_statistics_for_CC(df)
-    df = HL_histogram_table(df, name)
+    freq_table_Hl = HL_histogram_table(df, name)
+    df = pd.concat(
+            [df.reset_index(drop=True), freq_table_Hl.reset_index(drop=True)], axis=1
+        )
     df = add_descriptive_statistics_for_HL(df)
     cc_summary = avg_returns_CC(df)
     hl_summary = avg_returns_HL(df)
