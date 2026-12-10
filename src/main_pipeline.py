@@ -9,6 +9,7 @@ from DoR_Automation_Module.src.freq_table import CC_histogram_table, HL_histogra
 from DoR_Automation_Module.src.desctiptive_statistics import add_descriptive_statistics_for_CC, add_descriptive_statistics_for_HL
 from DoR_Automation_Module.src.returns_table import avg_returns_CC, avg_returns_HL, dataframe_writer
 from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_std_table_HL, std_df_writer
+from DoR_Automation_Module.src.graph_dor import add_std_graph
 
 tick = "AAPL"
 ticker = yf.Ticker(tick)
@@ -42,6 +43,8 @@ for name, interval in timeframes.items():
     df = recleaning(df)
     std_cc = add_std_table_CC(df).set_index("Standard deviation")
     std_hl = add_std_table_HL(df).set_index("Standard deviation")
+    histogram_cc = add_std_graph(freq_table_CC)
+    histogram_hl = add_std_graph(freq_table_Hl)
     
     FILE_PATH = f"DoR_Automation_Module/datasets/{tick}_DoR_{name}.xlsx"
     df.to_excel(FILE_PATH, index=False)
@@ -53,6 +56,8 @@ for name, interval in timeframes.items():
     dataframe_writer(ws, hl_summary, start_row=13, start_col=15)
     std_df_writer(ws, std_cc, start_row=18, start_col = 9)
     std_df_writer(ws, std_cc, start_row=18, start_col = 15)
+    ws.add_image(histogram_cc, "I23")
+    ws.add_image(histogram_hl, "P23")
     
     wb.save(FILE_PATH)
     
