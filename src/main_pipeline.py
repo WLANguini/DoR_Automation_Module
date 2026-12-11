@@ -43,8 +43,8 @@ for name, interval in timeframes.items():
     df = recleaning(df)
     std_cc = add_std_table_CC(df).set_index("Standard deviation")
     std_hl = add_std_table_HL(df).set_index("Standard deviation")
-    histogram_cc = add_std_graph(freq_table_CC)
-    histogram_hl = add_std_graph(freq_table_Hl)
+    histogram_cc = add_std_graph(freq_table_CC, title="C-C Distribution of Returns")
+    histogram_hl = add_std_graph(freq_table_Hl, title="H-L Distribution of Returns")
     
     FILE_PATH = f"DoR_Automation_Module/datasets/{tick}_DoR_{name}.xlsx"
     df.to_excel(FILE_PATH, index=False)

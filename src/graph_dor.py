@@ -6,9 +6,13 @@ import matplotlib.pyplot as plt
 from openpyxl.drawing.image import Image
 
 
-def add_std_graph(freq_table):
+def add_std_graph(freq_table, title):
     fig = plt.figure(figsize = (7, 3.5))
     bars = plt.bar(freq_table["Range"], freq_table["Frequency"])
+    
+    max_val = freq_table["Frequency"].max()
+    plt.ylim(0, max_val * 1.15)
+    
     for bar in bars:
         yval = bar.get_height()
         plt.text(bar.get_x() + bar.get_width()/2,
@@ -17,6 +21,8 @@ def add_std_graph(freq_table):
                 ha="center", 
                 va="bottom", 
                 fontsize=9)
+    
+    plt.title(title)
     plt.xlabel("Return Range")
     plt.ylabel("Frequency")
     plt.xticks(rotation=45, ha="right")
@@ -27,5 +33,9 @@ def add_std_graph(freq_table):
     plt.close(fig)
     buf.seek(0)
     
-    return Image(buf)
-
+    img = Image(buf)
+    scale = 0.45  
+    img.width *= scale
+    img.height *= scale
+    
+    return img
