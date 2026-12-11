@@ -11,57 +11,61 @@ from DoR_Automation_Module.src.returns_table import avg_returns_CC, avg_returns_
 from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_std_table_HL, std_df_writer
 from DoR_Automation_Module.src.graph_dor import add_std_graph
 
-tick = "AAPL"
-ticker = yf.Ticker(tick)
 
-timeframes = {
-    "Daily" : "1d",
-    "Weekly" : "1wk",
-    "Monthly" : "1mo",
-    "Quarterly" : "3mo"
-}
+tick_imputer = input("Insert Tick (separated by comma): ")
+ticks = [t.strip().upper() for t in tick_imputer.split(",") if t.strip()]
 
-for name, interval in timeframes.items():
-    data = ticker.history(period = "max", interval = interval)
-    df = pd.DataFrame(data)
-    df = df.reset_index()
-    df = clean_data(df)
-    df = processing_data(df)
-    freq_table_CC = CC_histogram_table(df, name)
-    df = pd.concat(
-            [df.reset_index(drop=True), freq_table_CC.reset_index(drop=True)], axis=1
-        )
-    df = add_descriptive_statistics_for_CC(df)
-    freq_table_Hl = HL_histogram_table(df, name)
-    df = pd.concat(
-            [df.reset_index(drop=True), freq_table_Hl.reset_index(drop=True)], axis=1
-        )
-    df = add_descriptive_statistics_for_HL(df)
-    cc_summary = avg_returns_CC(df)
-    hl_summary = avg_returns_HL(df)
-    df = data_format(df)
-    df = recleaning(df)
-    std_cc = add_std_table_CC(df).set_index("Standard deviation")
-    std_hl = add_std_table_HL(df).set_index("Standard deviation")
-    histogram_cc = add_std_graph(freq_table_CC, title="C-C Distribution of Returns")
-    histogram_hl = add_std_graph(freq_table_Hl, title="H-L Distribution of Returns")
-    
-    FILE_PATH = f"DoR_Automation_Module/datasets/{tick}_DoR_{name}.xlsx"
-    df.to_excel(FILE_PATH, index=False)
-    
-    wb = openpyxl.load_workbook(FILE_PATH)
-    ws = wb.active
-    
-    dataframe_writer(ws, cc_summary, start_row=13, start_col=9)
-    dataframe_writer(ws, hl_summary, start_row=13, start_col=15)
-    std_df_writer(ws, std_cc, start_row=18, start_col = 9)
-    std_df_writer(ws, std_cc, start_row=18, start_col = 15)
-    ws.add_image(histogram_cc, "I23")
-    ws.add_image(histogram_hl, "P23")
-    
-    wb.save(FILE_PATH)
-    
-    print(f"Fisier {tick}_DoR_{name} creat")
+for i in ticks:
+        ticker = yf.Ticker(i)
+
+        timeframes = {
+            "Daily" : "1d",
+            "Weekly" : "1wk",
+            "Monthly" : "1mo",
+            "Quarterly" : "3mo"
+        }
+
+        for name, interval in timeframes.items():
+            data = ticker.history(period = "max", interval = interval)
+            df = pd.DataFrame(data)
+            df = df.reset_index()
+            df = clean_data(df)
+            df = processing_data(df)
+            freq_table_CC = CC_histogram_table(df, name)
+            df = pd.concat(
+                    [df.reset_index(drop=True), freq_table_CC.reset_index(drop=True)], axis=1
+                )
+            df = add_descriptive_statistics_for_CC(df)
+            freq_table_Hl = HL_histogram_table(df, name)
+            df = pd.concat(
+                    [df.reset_index(drop=True), freq_table_Hl.reset_index(drop=True)], axis=1
+                )
+            df = add_descriptive_statistics_for_HL(df)
+            cc_summary = avg_returns_CC(df)
+            hl_summary = avg_returns_HL(df)
+            df = data_format(df)
+            df = recleaning(df)
+            std_cc = add_std_table_CC(df).set_index("Standard deviation")
+            std_hl = add_std_table_HL(df).set_index("Standard deviation")
+            histogram_cc = add_std_graph(freq_table_CC, title="C-C Distribution of Returns")
+            histogram_hl = add_std_graph(freq_table_Hl, title="H-L Distribution of Returns")
+            
+            FILE_PATH = f"DoR_Automation_Module/datasets/{i}_DoR_{name}.xlsx"
+            df.to_excel(FILE_PATH, index=False)
+            
+            wb = openpyxl.load_workbook(FILE_PATH)
+            ws = wb.active
+            
+            dataframe_writer(ws, cc_summary, start_row=13, start_col=9)
+            dataframe_writer(ws, hl_summary, start_row=13, start_col=15)
+            std_df_writer(ws, std_cc, start_row=18, start_col = 9)
+            std_df_writer(ws, std_hl, start_row=18, start_col = 15)
+            ws.add_image(histogram_cc, "I23")
+            ws.add_image(histogram_hl, "P23")
+            
+            wb.save(FILE_PATH)
+            
+            print(f"Fisier {i}_DoR_{name} creat")
     
 
 
