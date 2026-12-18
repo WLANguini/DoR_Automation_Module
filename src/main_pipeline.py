@@ -91,12 +91,12 @@ wb = openpyxl.load_workbook(MASTER_PATH)
 
 for sheet_name, (cc_summary, hl_summary, std_cc, std_hl, histogram_cc, histogram_hl) in extras.items():
     ws = wb[sheet_name]
-    dataframe_writer(ws, cc_summary, start_row=13, start_col=9)
-    dataframe_writer(ws, hl_summary, start_row=13, start_col=15)
-    std_df_writer(ws, std_cc, start_row=18, start_col = 9)
-    std_df_writer(ws, std_hl, start_row=18, start_col = 15)
-    ws.add_image(histogram_cc, "I23")
-    ws.add_image(histogram_hl, "P23")
+    dataframe_writer(ws, cc_summary, start_row=14, start_col=9)
+    dataframe_writer(ws, hl_summary, start_row=14, start_col=15)
+    std_df_writer(ws, std_cc, start_row=19, start_col = 9)
+    std_df_writer(ws, std_hl, start_row=19, start_col = 15)
+    ws.add_image(histogram_cc, "I24")
+    ws.add_image(histogram_hl, "P24")
 
 wb.save(MASTER_PATH)
 print(f"{MASTER_PATH} file created")
