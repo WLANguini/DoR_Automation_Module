@@ -12,7 +12,7 @@ from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_s
 from DoR_Automation_Module.src.graph_dor import add_std_graph
 from DoR_Automation_Module.src.overview_table import create_overview_table
 
-summary_rows = []
+
 
 tick_imputer = input("Insert Tick (separated by comma): ")
 ticks = [t.strip().upper() for t in tick_imputer.split(",") if t.strip()]
@@ -22,7 +22,9 @@ for i in ticks:
         row_data = {
             "Ticker" : i
             }
-
+        summary_rows = []
+        
+        
         timeframes = {
             "Daily" : "1d",
             "Weekly" : "1wk",
@@ -60,8 +62,7 @@ for i in ticks:
             row_data[f"CC_{name}"] = df["C-C Returns"].std()
             row_data[f"HL_{name}"] = df["H-L Returns"].std()
             
-            summary_rows.append(row_data)
-            create_overview_table(summary_rows, FILE_PATH)
+
             
             df.to_excel(FILE_PATH, index=False)
             
@@ -79,6 +80,9 @@ for i in ticks:
             
             print(f"Fisier {i}_DoR_{name} creat")
     
+summary_rows.append(row_data)
+OVERVIEW_PATH = "DoR_Automation_Module/datasets/Overview_Table.xlsx"
+create_overview_table(summary_rows, OVERVIEW_PATH)
 
 
 
