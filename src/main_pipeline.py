@@ -10,13 +10,18 @@ from DoR_Automation_Module.src.desctiptive_statistics import add_descriptive_sta
 from DoR_Automation_Module.src.returns_table import avg_returns_CC, avg_returns_HL, dataframe_writer
 from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_std_table_HL, std_df_writer
 from DoR_Automation_Module.src.graph_dor import add_std_graph
+from DoR_Automation_Module.src.overview_table import create_overview_table
 
+summary_rows = []
 
 tick_imputer = input("Insert Tick (separated by comma): ")
 ticks = [t.strip().upper() for t in tick_imputer.split(",") if t.strip()]
 
 for i in ticks:
         ticker = yf.Ticker(i)
+        row_data = {
+            "Ticker" : i
+            }
 
         timeframes = {
             "Daily" : "1d",
@@ -26,6 +31,9 @@ for i in ticks:
         }
 
         for name, interval in timeframes.items():
+            
+            FILE_PATH = f"DoR_Automation_Module/datasets/{i}_DoR_{name}.xlsx"
+            
             data = ticker.history(period = "max", interval = interval)
             df = pd.DataFrame(data)
             df = df.reset_index()
@@ -49,8 +57,12 @@ for i in ticks:
             std_hl = add_std_table_HL(df).set_index("Standard deviation")
             histogram_cc = add_std_graph(freq_table_CC, title="C-C Distribution of Returns")
             histogram_hl = add_std_graph(freq_table_Hl, title="H-L Distribution of Returns")
+            row_data[f"CC_{name}"] = df["C-C Returns"].std()
+            row_data[f"HL_{name}"] = df["H-L Returns"].std()
             
-            FILE_PATH = f"DoR_Automation_Module/datasets/{i}_DoR_{name}.xlsx"
+            summary_rows.append(row_data)
+            create_overview_table(summary_rows, FILE_PATH)
+            
             df.to_excel(FILE_PATH, index=False)
             
             wb = openpyxl.load_workbook(FILE_PATH)
