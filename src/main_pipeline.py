@@ -3,6 +3,7 @@ import numpy as np
 import yfinance as yf
 import os
 import openpyxl
+from openpyxl.styles import PatternFill
 from DoR_Automation_Module.src.data_cleaning import data_cleaning as clean_data, recleaning
 from DoR_Automation_Module.src.data_preprocessing import processing_data, data_format
 from DoR_Automation_Module.src.freq_table import CC_histogram_table, HL_histogram_table
@@ -10,6 +11,7 @@ from DoR_Automation_Module.src.desctiptive_statistics import add_descriptive_sta
 from DoR_Automation_Module.src.returns_table import avg_returns_CC, avg_returns_HL, dataframe_writer
 from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_std_table_HL, std_df_writer
 from DoR_Automation_Module.src.graph_dor import add_std_graph
+
 
 MASTER_PATH = "DoR_Automation_Module/datasets/Master_DoR.xlsx"
 
@@ -98,8 +100,14 @@ with pd.ExcelWriter(MASTER_PATH, engine="openpyxl") as file_writer:
     
     correlation_table = pd.DataFrame(cc_weekly_returns).corr().round(3)
     correlation_table.to_excel(file_writer, sheet_name= "Correlation Table")
-    
-            
+    return_df = pd.DataFrame(cc_weekly_returns).dropna()
+    corr_matrix = return_df.corr()
+    upper_triangle = corr_matrix.where(
+    np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
+    ).stack()
+    avg_portfolio = round(upper_triangle.mean(), 3)
+
+ 
 wb = openpyxl.load_workbook(MASTER_PATH)
 
 for sheet_name, (cc_summary, hl_summary, std_cc, std_hl, histogram_cc, histogram_hl) in extras.items():
@@ -110,6 +118,11 @@ for sheet_name, (cc_summary, hl_summary, std_cc, std_hl, histogram_cc, histogram
     std_df_writer(ws, std_hl, start_row=19, start_col = 15)
     ws.add_image(histogram_cc, "I24")
     ws.add_image(histogram_hl, "P24")
+
+ws_corr = wb["Correlation Table"]
+ws_corr.cell(row=1, column=len(correlation_table) + 3, value="Avg Portfolio Correlation")
+ws_corr.cell(row=2, column=len(correlation_table) + 3, value=avg_portfolio)
+
 
 wb.save(MASTER_PATH)
 print(f"{MASTER_PATH} file created")
