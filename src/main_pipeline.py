@@ -10,11 +10,11 @@ from DoR_Automation_Module.src.desctiptive_statistics import add_descriptive_sta
 from DoR_Automation_Module.src.returns_table import avg_returns_CC, avg_returns_HL, dataframe_writer
 from DoR_Automation_Module.src.standard_dev_table import add_std_table_CC, add_std_table_HL, std_df_writer
 from DoR_Automation_Module.src.graph_dor import add_std_graph
-from DoR_Automation_Module.src.overview_table import create_overview_table
 
 MASTER_PATH = "DoR_Automation_Module/datasets/Master_DoR.xlsx"
 
 summary_rows = []
+
 
 tick_imputer = input("Insert Tick (separated by comma): ")
 ticks = [t.strip().upper() for t in tick_imputer.split(",") if t.strip()]
@@ -23,6 +23,11 @@ with pd.ExcelWriter(MASTER_PATH, engine="openpyxl") as file_writer:
     extras = {
         
     }
+    
+    cc_weekly_returns = {
+        
+    }
+    
     for i in ticks:
             ticker = yf.Ticker(i)
             row_data = {
@@ -74,7 +79,12 @@ with pd.ExcelWriter(MASTER_PATH, engine="openpyxl") as file_writer:
                 
                 extras[sheet_name] = (cc_summary, hl_summary, std_cc, std_hl, histogram_cc, histogram_hl)
                 
+                if name == "Weekly":
+                    cc_weekly_returns[i] = df.set_index("Date")["C-C Returns"]
+                
                 print(f"{sheet_name} created")
+
+            
                 
             summary_rows.append(row_data)
             
@@ -85,6 +95,9 @@ with pd.ExcelWriter(MASTER_PATH, engine="openpyxl") as file_writer:
     ]
     summary_df = pd.DataFrame(summary_rows)[cols_order]
     summary_df.to_excel(file_writer, sheet_name="Overview", index=False)
+    
+    correlation_table = pd.DataFrame(cc_weekly_returns).corr().round(3)
+    correlation_table.to_excel(file_writer, sheet_name= "Correlation Table")
     
             
 wb = openpyxl.load_workbook(MASTER_PATH)
@@ -100,6 +113,3 @@ for sheet_name, (cc_summary, hl_summary, std_cc, std_hl, histogram_cc, histogram
 
 wb.save(MASTER_PATH)
 print(f"{MASTER_PATH} file created")
-
-
-
